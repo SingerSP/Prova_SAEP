@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimentações de Estoque</title>
+    <style>
+        /* Reset e estilos base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Navegação */
+        nav {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 16px 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        nav a {
+            color: #ecf0f1;
+            text-decoration: none;
+            margin: 0 12px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            color: #3498db;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #usuarioMenu {
+            color: #ecf0f1;
+            padding: 6px 12px;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #bdc3c7, transparent);
+            margin: 0;
+        }
+
+        /* Cabeçalho */
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin: 24px 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #34495e;
+            margin: 24px 0 16px;
+            font-size: 1.6rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        /* Formulário */
+        #movForm {
+            background: white;
+            padding: 28px;
+            margin: 20px auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        #movForm label {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: right;
+            padding-right: 12px;
+        }
+
+        #movForm select,
+        #movForm input {
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+        }
+
+        #movForm select:focus,
+        #movForm input:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        #movForm button {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        #movForm button:hover {
+            background: linear-gradient(135deg, #2980b9, #2573a7);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        #movForm button:active {
+            transform: translateY(0);
+        }
+
+        /* Tabela */
+        #movTable {
+            width: 95%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        #movTable thead {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+        }
+
+        #movTable th {
+            padding: 18px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        #movTable tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        #movTable tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        #movTable tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        #movTable td {
+            padding: 16px;
+            color: #555;
+        }
+
+        /* Destaque para tipos de movimentação */
+        .entrada {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .saida {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            #movForm {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 20px;
+            }
+
+            #movForm label {
+                text-align: left;
+                padding-right: 0;
+            }
+
+            nav {
+                text-align: center;
+                padding: 12px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 4px 8px;
+            }
+
+            #usuarioMenu {
+                display: block;
+                float: none;
+                margin: 12px auto 0;
+                text-align: center;
+                max-width: 200px;
+            }
+
+            #movTable {
+                display: block;
+                overflow-x: auto;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            h2 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #movForm, #movTable {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Indicador visual para estoque baixo */
+        .estoque-baixo {
+            background-color: #ffeaa7 !important;
+        }
+
+        .estoque-baixo:hover {
+            background-color: #fdcb6e !important;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html">Painel Principal</a> |
+        <a href="produtos.html">Gestão de Produtos</a> |
+        <a href="movimentacao.html">Movimentações</a> |
+        <a href="login.html" onclick="logout()">Sair</a>
+        <span id="usuarioMenu" style="float:right; font-weight:bold;"></span>
+    </nav>
+    <hr>
+    
+    <h1>Movimentações de Estoque</h1>
+    
+    <form id="movForm">
+        <label for="id_produto">Produto:</label>
+        <select id="id_produto"></select>
+
+        <label for="tipo_movimentacao">Tipo:</label>
+        <select id="tipo_movimentacao">
+            <option value="Entrada">Entrada</option>
+            <option value="Saida">Saída</option>
+        </select>
+
+        <label for="quantidade">Quantidade:</label>
+        <input type="number" id="quantidade" placeholder="Quantidade" required min="1">
+        
+        <button type="submit">Registrar Movimentação</button>
+    </form>
+
+    <div style="margin: 0 20px;">
+        <h2>Histórico de Movimentações</h2>
+        <table id="movTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Produto</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Dados de exemplo para demonstração -->
+                <tr>
+                    <td>1</td>
+                    <td>Notebook Dell Inspiron</td>
+                    <td class="entrada">Entrada</td>
+                    <td>15</td>
+                    <td>15/03/2024 14:30</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>iPhone 14</td>
+                    <td class="saida">Saída</td>
+                    <td>5</td>
+                    <td>14/03/2024 10:15</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Smart TV Samsung 55"</td>
+                    <td class="entrada">Entrada</td>
+                    <td>8</td>
+                    <td>13/03/2024 16:45</td>
+                </tr>
+                <tr class="estoque-baixo">
+                    <td>4</td>
+                    <td>Apple Watch Series 8</td>
+                    <td class="saida">Saída</td>
+                    <td>12</td>
+                    <td>12/03/2024 09:20</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="js/movimentacao.js"></script>
+</body>
+
+</html>
